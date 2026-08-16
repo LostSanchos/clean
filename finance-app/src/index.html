@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+<title>Personal Finance</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand">Personal Finance</div>
+    <button class="nav-item active" data-section="dashboard">Dashboard</button>
+    <button class="nav-item" data-section="transactions">Income &amp; Expenses</button>
+    <button class="nav-item" data-section="goals">Goals</button>
+    <button class="nav-item" data-section="assistant">AI Assistant</button>
+  </nav>
+
+  <main class="content">
+
+    <!-- Dashboard -->
+    <section id="section-dashboard" class="section active">
+      <h1>Dashboard</h1>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Current Balance</div>
+          <div class="stat-value" id="stat-balance">$0.00</div>
+        </div>
+        <div class="stat-card income">
+          <div class="stat-label">Total Income</div>
+          <div class="stat-value" id="stat-income">$0.00</div>
+        </div>
+        <div class="stat-card expense">
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value" id="stat-expenses">$0.00</div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <h2>Recent Transactions</h2>
+          <div id="recent-transactions" class="list"></div>
+        </div>
+        <div class="panel">
+          <h2>Goal Progress</h2>
+          <div id="dashboard-goals" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Income & Expenses -->
+    <section id="section-transactions" class="section">
+      <h1>Income &amp; Expenses</h1>
+
+      <form id="transaction-form" class="card form">
+        <input type="hidden" id="tx-id" />
+        <div class="form-row">
+          <label>
+            Type
+            <select id="tx-type">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </label>
+          <label>
+            Category
+            <select id="tx-category"></select>
+          </label>
+          <label>
+            Amount
+            <input type="number" id="tx-amount" min="0" step="0.01" placeholder="0.00" required />
+          </label>
+          <label>
+            Date
+            <input type="date" id="tx-date" required />
+          </label>
+        </div>
+        <label class="full">
+          Description
+          <input type="text" id="tx-description" placeholder="Optional description" />
+        </label>
+        <div class="form-actions">
+          <button type="submit" id="tx-submit-btn" class="primary">Add Transaction</button>
+          <button type="button" id="tx-cancel-btn" class="secondary hidden">Cancel</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h2>Transaction History</h2>
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="tx-table-body"></tbody>
+        </table>
+        <p id="tx-empty" class="empty hidden">No transactions yet. Add your first one above.</p>
+      </div>
+    </section>
+
+    <!-- Goals -->
+    <section id="section-goals" class="section">
+      <h1>Goals</h1>
+
+      <form id="goal-form" class="card form">
+        <input type="hidden" id="goal-id" />
+        <div class="form-row">
+          <label class="full">
+            Goal name
+            <input type="text" id="goal-name" placeholder="e.g. Emergency fund" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Target amount
+            <input type="number" id="goal-target" min="0" step="0.01" required />
+          </label>
+          <label>
+            Current saved amount
+            <input type="number" id="goal-current" min="0" step="0.01" value="0" />
+          </label>
+          <label>
+            Deadline
+            <input type="date" id="goal-deadline" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="goal-submit-btn" class="primary">Add Goal</button>
+          <button type="button" id="goal-cancel-btn" class="secondary hidden">Cancel</button>
+        </div>
+      </form>
+
+      <div id="goals-list" class="goal-grid"></div>
+      <p id="goals-empty" class="empty hidden">No goals yet. Create one above.</p>
+    </section>
+
+    <!-- AI Assistant -->
+    <section id="section-assistant" class="section">
+      <h1>AI Assistant</h1>
+
+      <div class="card">
+        <h2>Claude API Settings</h2>
+        <div class="form-row">
+          <label class="full">
+            Claude API key
+            <input type="password" id="api-key" placeholder="sk-ant-..." autocomplete="off" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Model
+            <input type="text" id="api-model" placeholder="claude-opus-5" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="save-settings-btn" class="primary">Save Settings</button>
+          <span id="settings-saved-msg" class="saved-msg hidden">Saved</span>
+        </div>
+        <p class="hint">Your API key is stored locally on this computer only and is sent directly to Anthropic's API when you ask a question. Get a key at console.anthropic.com.</p>
+      </div>
+
+      <div class="card chat-card">
+        <h2>Ask about your finances</h2>
+        <div id="chat-log" class="chat-log">
+          <div class="chat-msg assistant">
+            Ask me things like "How much did I spend this month?", "Where am I spending too much?", "Can I afford to spend $500?", or "How long until I reach my goal?"
+          </div>
+        </div>
+        <form id="chat-form" class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask a question about your finances..." autocomplete="off" required />
+          <button type="submit" class="primary">Send</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
